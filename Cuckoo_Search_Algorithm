@@ -104,6 +104,5 @@ plt.title("Cuckoo Search - Sensor Deployment")
 plt.xlabel("X Coordinate")
 plt.ylabel("Y Coordinate")
 plt.show()
-
-print("MRIDULA SUBHASH RAIKAR")
-print("1WA24CS175")
+print("NAVYA ANUBHUTI")
+print("1WA24CS182")
