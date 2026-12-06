@@ -1,0 +1,103 @@
+import random
+
+graph = {
+    'A': {'B': 2, 'C': 4},
+    'B': {'A': 2, 'C': 1, 'D': 5},
+    'C': {'A': 4, 'B': 1, 'D': 2, 'E': 3},
+    'D': {'B': 5, 'C': 2, 'E': 1, 'F': 4},
+    'E': {'C': 3, 'D': 1, 'F': 2},
+    'F': {'D': 4, 'E': 2}
+}
+
+source = 'A'
+destination = 'F'
+
+num_ants = 10
+iterations = 50
+alpha = 1
+beta = 2
+evaporation = 0.5
+Q = 100
+
+pheromone = {}
+
+for node in graph:
+    for neighbor in graph[node]:
+        pheromone[(node, neighbor)] = 1.0
+
+
+def path_cost(path):
+    cost = 0
+    for i in range(len(path) - 1):
+        cost += graph[path[i]][path[i + 1]]
+    return cost
+
+
+def select_next_node(current, visited):
+    choices = []
+
+    for neighbor in graph[current]:
+        if neighbor not in visited:
+            choices.append(neighbor)
+
+    if not choices:
+        return None
+
+    probabilities = []
+
+    for node in choices:
+        ph = pheromone[(current, node)] ** alpha
+        heuristic = (1 / graph[current][node]) ** beta
+        probabilities.append(ph * heuristic)
+
+    return random.choices(choices, weights=probabilities, k=1)[0]
+
+
+def generate_path():
+    path = [source]
+    current = source
+
+    while current != destination:
+        next_node = select_next_node(current, path)
+
+        if next_node is None:
+            return None
+
+        path.append(next_node)
+        current = next_node
+
+    return path
+
+
+best_path = None
+best_cost = float('inf')
+
+for iteration in range(iterations):
+
+    all_paths = []
+
+    for ant in range(num_ants):
+        path = generate_path()
+
+        if path is not None:
+            cost = path_cost(path)
+            all_paths.append((path, cost))
+
+            if cost < best_cost:
+                best_cost = cost
+                best_path = path
+
+    for edge in pheromone:
+        pheromone[edge] *= (1 - evaporation)
+
+    for path, cost in all_paths:
+        deposit = Q / cost
+
+        for i in range(len(path) - 1):
+            edge = (path[i], path[i + 1])
+            pheromone[edge] += deposit
+
+print("Best route:", best_path)
+print("Minimum cost:", best_cost)
+print("MRIDULA SUBHASH RAIKAR")
+print("1WA24CS175")
