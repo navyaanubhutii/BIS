@@ -1,0 +1,137 @@
+import numpy as np
+import matplotlib.pyplot as plt
+
+
+def solar_power(x):
+
+    tilt = np.radians(x[0])
+    azimuth = np.radians(x[1])
+
+    sun_zenith = np.radians(
+        [20, 30, 40, 50, 60]
+    )
+
+    sun_azimuth = np.radians(
+        [120, 140, 180, 220, 250]
+    )
+
+    irradiance = np.array(
+        [800, 900, 1000, 850, 700]
+    )
+
+    cos_theta = (
+        np.cos(tilt) * np.cos(sun_zenith)
+        + np.sin(tilt) * np.sin(sun_zenith)
+        * np.cos(sun_azimuth - azimuth)
+    )
+
+    power = np.sum(
+        irradiance * np.maximum(cos_theta, 0)
+    )
+
+    return power
+
+
+wolves = 30
+iterations = 100
+dimensions = 2
+
+lower_bound = np.array([0, 0])
+upper_bound = np.array([90, 360])
+
+population = np.random.uniform(
+    lower_bound, upper_bound,
+    (wolves, dimensions)
+)
+
+alpha = np.zeros(dimensions)
+beta = np.zeros(dimensions)
+delta = np.zeros(dimensions)
+
+alpha_score = -np.inf
+beta_score = -np.inf
+delta_score = -np.inf
+
+fitness_history = []
+
+
+for t in range(iterations):
+
+    for i in range(wolves):
+
+        fitness = solar_power(population[i])
+
+        if fitness > alpha_score:
+            delta_score = beta_score
+            delta = beta.copy()
+
+            beta_score = alpha_score
+            beta = alpha.copy()
+
+            alpha_score = fitness
+            alpha = population[i].copy()
+
+        elif fitness > beta_score:
+            delta_score = beta_score
+            delta = beta.copy()
+
+            beta_score = fitness
+            beta = population[i].copy()
+
+        elif fitness > delta_score:
+            delta_score = fitness
+            delta = population[i].copy()
+
+    a = 2 - 2 * t / iterations
+
+    for i in range(wolves):
+
+        X = population[i].copy()
+
+        r1 = np.random.random(dimensions)
+        r2 = np.random.random(dimensions)
+
+        A1 = 2 * a * r1 - a
+        C1 = 2 * r2
+        D_alpha = np.abs(C1 * alpha - X)
+        X1 = alpha - A1 * D_alpha
+
+        r1 = np.random.random(dimensions)
+        r2 = np.random.random(dimensions)
+
+        A2 = 2 * a * r1 - a
+        C2 = 2 * r2
+        D_beta = np.abs(C2 * beta - X)
+        X2 = beta - A2 * D_beta
+
+        r1 = np.random.random(dimensions)
+        r2 = np.random.random(dimensions)
+
+        A3 = 2 * a * r1 - a
+        C3 = 2 * r2
+        D_delta = np.abs(C3 * delta - X)
+        X3 = delta - A3 * D_delta
+
+        population[i] = (X1 + X2 + X3) / 3
+
+        population[i] = np.clip(
+            population[i],
+            lower_bound,
+            upper_bound
+        )
+
+    fitness_history.append(alpha_score)
+
+print("\n--- GWO SOLAR OPTIMIZATION ---")
+print("Best Tilt Angle:", round(alpha[0], 2), "degrees")
+print("Best Azimuth Angle:", round(alpha[1], 2), "degrees")
+print("Maximum Solar Power Score:", round(alpha_score, 2))
+
+plt.plot(fitness_history, color='green')
+plt.xlabel("Iterations")
+plt.ylabel("Maximum Solar Power Score")
+plt.title("GWO Convergence for Solar Panel Optimization")
+plt.grid()
+plt.show()
+print("MRIDULA SUBHASH RAIKAR")
+print("1WA24CS175")
