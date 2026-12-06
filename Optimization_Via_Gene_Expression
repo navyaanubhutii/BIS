@@ -40,5 +40,5 @@ x = decode(best)
 
 print("Optimal Production Quantity:", x)
 print("Maximum Profit:", fitness(x))
-print("MRIDULA SUBHASH RAIKAR")
-print("1WA24CS175")
+print("NAVYA ANUBHUTI")
+print("1WA24CS182")
